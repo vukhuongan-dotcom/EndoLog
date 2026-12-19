@@ -2275,3 +2275,81 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Chuyển Sáng/Tối Circular Wipe 750ms & ghi đè autofill nền tối (Med-Web P1 — FEAT-016) */
+[data-theme="dark"] input:-webkit-autofill,
+[data-theme="dark"] input:-webkit-autofill:hover,
+[data-theme="dark"] input:-webkit-autofill:focus,
+[data-theme="dark"] textarea:-webkit-autofill,
+[data-theme="dark"] select:-webkit-autofill,
+[data-theme="dark"] input:autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-card) inset;
+  box-shadow: 0 0 0 1000px var(--bg-card) inset;
+  -webkit-text-fill-color: var(--text-main);
+  caret-color: var(--text-main);
+  transition: background-color 9999s ease-out 0s;
+}
+
+html.theme-vt-active::view-transition,
+html.theme-vt-active::view-transition-group(root),
+html.theme-vt-active::view-transition-image-pair(root),
+html.theme-vt-active::view-transition-old(root),
+html.theme-vt-active::view-transition-new(root) {
+  pointer-events: none;
+}
+
+html.theme-vt-active::view-transition-old(root),
+html.theme-vt-active::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-vt-active::view-transition-new(root) {
+  animation: el-theme-wipe var(--theme-vt-duration, 750ms) var(--theme-vt-ease, cubic-bezier(0.4, 0, 0.2, 1)) both;
+}
+
+@keyframes el-theme-wipe {
+  from {
+    clip-path: circle(0px at var(--theme-vt-x, 50%) var(--theme-vt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--theme-vt-r, 150vmax) at var(--theme-vt-x, 50%) var(--theme-vt-y, 50%));
+  }
+}
+
+@keyframes el-theme-icon-spin {
+  from {
+    transform: rotate(-45deg) scale(0.86);
+    opacity: 0.72;
+  }
+  to {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.theme-icon-spin {
+  animation: el-theme-icon-spin var(--theme-icon-spin-duration, 420ms) var(--theme-icon-spin-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  transform-origin: center;
+}
+
+html.theme-transitioning,
+html.theme-transitioning body {
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-vt-active::view-transition-old(root),
+  html.theme-vt-active::view-transition-new(root),
+  .theme-icon-spin {
+    animation: none !important;
+  }
+
+  html.theme-transitioning,
+  html.theme-transitioning body {
+    transition: none !important;
+  }
+}

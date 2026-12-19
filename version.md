@@ -5,6 +5,11 @@ Mọi thay đổi đáng chú ý của dự án **EndoLog** (*Hệ Thống Sổ 
 Định dạng tuân thủ chuẩn [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) và quy tắc đánh số phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) (`MAJOR.MINOR.PATCH`).
 Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
 
+## [0.3.3] - 2026-12-19
+
+### Added
+- Chuẩn hóa hiệu ứng chuyển Sáng/Tối **Circular Wipe `750ms` (`Med-Web P1`)** trên `EndoLog` ([FEAT-016], build `v2612191121`): bổ sung `color-scheme: light/dark` và 07 biến `--theme-vt-*` / `--theme-icon-spin-*` trong `tokens.css`; ghi đè `:-webkit-autofill` / `:autofill` Dark Mode, cô lập `html.theme-vt-active::view-transition*` (`pointer-events: none`), `.theme-icon-spin` (`420ms`), fallback `.theme-transitioning` và duy nhất `01` khối `@media (prefers-reduced-motion: reduce)` trong `app.css` (`0` mã `#hex` cứng); bổ sung `toggleTheme(triggerEl)` đủ 06 rào chắn `FEAT-332` tương thích FakeDOM Node.js VM trong `js/app.js`; đồng bộ cache-busting `?v=0.3.3` (`__init__.py`, `pyproject.toml`, `index.html`, `sw.js`); bổ sung bộ kiểm thử `tests/test_theme_transition_p1.py` (tự build `dist_pages/` trong `tmp_path` cho CI) và đóng gói lại `dist_pages/`.
+
 ## [0.3.2] - 2026-11-01
 
 ### Added
@@ -86,3 +91,10 @@ Các nhóm phân loại hợp lệ: `Added`, `Changed`, `Deprecated`, `Removed`,
 
 ### Security
 - Khắc phục và nghiệm thu `B02` ([BUG-002]) đồng thời mở rộng cho **Phase 4B**: dọn sạch tức thì toàn bộ DOM ca bệnh, ngăn kéo nhập liệu 4 pha đang mở (kể cả dữ liệu định danh nháp, dòng biến cố `AGREE` và khóa mật khẩu sao lưu), bẫy tiêu điểm `inert`, `sessionStorage` và bộ đếm giờ khi đăng xuất, gặp `401 Unauthorized`, tự khóa 15 phút không thao tác hoặc hết hạn cứng 15 phút; xác thực song song `If-Match` HTTP header và `expected_version` chống ghi đè đồng thời (`409 OCC_VERSION_CONFLICT`).
+
+## [Unreleased]
+
+### Added
+- Chuẩn hóa Circular Wipe 750ms (Med-Web P1, v0.3.3), vá CI tmp_path trong test_theme_transition_p1.py & mục [0.3.3] trong version.md (FEAT-016) (`[FEAT-016]`, build `v2612191121`).
+- Đồng bộ quy chuẩn khuyến nghị 7 mô hình Plan theo Google Antigravity v2.34.0 (Orchestrator Neon mặc định, tối đa 512K tokens, nhãn Extra/XHigh) (`[FEAT-015]`).
+- Đồng bộ quy chuẩn Plan V3 từ 5 lên 7 cấu hình nội sinh AG (bổ sung Gemini 4 Neon & Orchestrator Neon) (`[FEAT-014]`).

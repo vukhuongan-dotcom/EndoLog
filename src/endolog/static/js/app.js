@@ -7,6 +7,9 @@
 
   const THEME_STORAGE_KEY = 'endolog_theme';
   const TAB_SESSION_KEY = 'endolog_active_view';
+  let _activeThemeTransition = null;
+  let _pendingTheme = null;
+  let _themeFallbackTimer = null;
   const DEFAULT_IDLE_TIMEOUT_MS = 15 * 60 * 1000;
   const DEFAULT_HARD_SESSION_MS = 15 * 60 * 1000;
 
@@ -477,8 +480,9 @@
     }
   }
 
-  function applyTheme(mode, persist) {
+  function applyTheme(mode, persist, opts) {
     const isDark = mode === 'dark';
+    const animateIcon = Boolean(opts && opts.animateIcon);
     if (isDark) {
       document.documentElement.setAttribute('data-theme', 'dark');
     } else {
@@ -490,6 +494,11 @@
       } catch (_err) {
         /* ignore storage quota */
       }
+    }
+    const toggleBtn = byId('el-theme-toggle');
+    if (toggleBtn && typeof toggleBtn.setAttribute === 'function') {
+      toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      toggleBtn.title = isDark ? 'Giao diện sáng' : 'Giao diện tối';
     }
     const moon = byId('el-icon-moon');
     const sun = byId('el-icon-sun');
@@ -503,8 +512,100 @@
         moon.removeAttribute('hidden');
       }
       lbl.textContent = isDark ? 'Nền sáng' : 'Nền tối';
+      if (animateIcon) {
+        const activeIcon = isDark ? sun : moon;
+        if (activeIcon && activeIcon.classList) {
+          activeIcon.classList.remove('theme-icon-spin');
+          void activeIcon.offsetWidth;
+          activeIcon.classList.add('theme-icon-spin');
+        }
+      }
     }
     syncMetaThemeColor();
+  }
+
+  function toggleTheme(triggerEl) {
+    const root = document.documentElement;
+    const current = _pendingTheme || (root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+    const next = current === 'dark' ? 'light' : 'dark';
+
+    const el = triggerEl && typeof triggerEl.getBoundingClientRect === 'function' ? triggerEl : byId('el-theme-toggle');
+    if (el && typeof el.getBoundingClientRect === 'function' && root.style && typeof root.style.setProperty === 'function') {
+      const rect = el.getBoundingClientRect();
+      const hasRect = Boolean(rect && (rect.width > 0 || rect.height > 0));
+      const vw = (window && window.innerWidth) || 1024;
+      const vh = (window && window.innerHeight) || 768;
+      const x = hasRect ? rect.left + rect.width / 2 : vw / 2;
+      const y = hasRect ? rect.top + rect.height / 2 : vh / 2;
+      const radius = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y));
+      root.style.setProperty('--theme-vt-x', `${Math.round(x * 100) / 100}px`);
+      root.style.setProperty('--theme-vt-y', `${Math.round(y * 100) / 100}px`);
+      root.style.setProperty('--theme-vt-r', `${Math.ceil(radius)}px`);
+    }
+
+    const reducedMotion = Boolean(
+      window &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+    if (reducedMotion || typeof document.startViewTransition !== 'function') {
+      _pendingTheme = null;
+      if (!reducedMotion && root.classList) {
+        root.classList.add('theme-transitioning');
+        applyTheme(next, true, { animateIcon: false });
+        if (_themeFallbackTimer && typeof window.clearTimeout === 'function') {
+          window.clearTimeout(_themeFallbackTimer);
+        }
+        if (typeof window.setTimeout === 'function') {
+          _themeFallbackTimer = window.setTimeout(() => {
+            if (root.classList) root.classList.remove('theme-transitioning');
+            _themeFallbackTimer = null;
+          }, 260);
+        }
+      } else {
+        applyTheme(next, true, { animateIcon: false });
+      }
+      return next;
+    }
+
+    if (_activeThemeTransition) {
+      try {
+        _activeThemeTransition.skipTransition();
+      } catch (_err) {
+        /* ignore */
+      }
+    }
+
+    _pendingTheme = next;
+    if (root.classList) root.classList.add('theme-vt-active');
+
+    let vt;
+    try {
+      vt = document.startViewTransition(() => {
+        applyTheme(next, true, { animateIcon: true });
+      });
+    } catch (_err) {
+      if (root.classList) root.classList.remove('theme-vt-active');
+      _activeThemeTransition = null;
+      _pendingTheme = null;
+      applyTheme(next, true, { animateIcon: false });
+      return next;
+    }
+
+    _activeThemeTransition = vt;
+    const cleanup = () => {
+      if (_activeThemeTransition === vt) {
+        if (root.classList) root.classList.remove('theme-vt-active');
+        _activeThemeTransition = null;
+        _pendingTheme = null;
+      }
+    };
+    if (vt && vt.finished && typeof vt.finished.finally === 'function') {
+      vt.finished.catch(() => {}).finally(cleanup);
+    } else {
+      cleanup();
+    }
+    return next;
   }
 
   function scrubLocalStorageAllowlist() {
@@ -3876,8 +3977,7 @@
     initFormOptions();
 
     byId('el-theme-toggle').addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-      applyTheme(cur === 'dark' ? 'light' : 'dark', true);
+      toggleTheme(byId('el-theme-toggle'));
     });
 
     document.querySelectorAll('[data-nav-target]').forEach((btn) => {

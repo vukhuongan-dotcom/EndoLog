@@ -3,6 +3,7 @@
  * Mặc định SÁNG (:root); chế độ TỐI qua [data-theme="dark"] chỉ bật khi người dùng chọn. */
 
 :root {
+  color-scheme: light;
   /* Hệ phông chữ tự host (đồng bộ SurgiLog Pro) */
   --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-sans: 'Noto Sans', system-ui, -apple-system, sans-serif;
@@ -82,9 +83,19 @@
   --mark-mobile: 28px;
   --mark-desktop: 40px;
   --proc-dot: 7px;
+
+  /* Circular Wipe Theme Transition (Med-Web P1 — FEAT-016) */
+  --theme-vt-x: 50%;
+  --theme-vt-y: 50%;
+  --theme-vt-r: 150vmax;
+  --theme-vt-duration: 750ms;
+  --theme-vt-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --theme-icon-spin-duration: 420ms;
+  --theme-icon-spin-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   /* Nền & Chữ — TỐI */
   --bg-main: #0D0F15;
   --bg-card: #15181F;
